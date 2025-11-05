@@ -1,0 +1,42 @@
+services:
+  app:
+    ports:
+      - "${APP_HOST_MACHINE_PORT:-8000}:8000"
+    volumes:
+      - type: bind
+        source: ./src
+        target: /my-work
+    build: ./docker/app
+  db:
+    environment:
+      - "MYSQL_ROOT_PASSWORD=${DB_ROOT_PASSWORD:?.env 확인 필요}"
+      - "MYSQL_USER=${DB_USER:?.env 확인 필요}"
+      - "MYSQL_PASSWORD=${DB_PASSWORD:?.env 확인 필요}"
+      - "MYSQL_DATABASE=${DB_DATABASE:?.env 확인 필요}"
+      - TZ=Asia/Seoul
+    ports:
+      - "${DB_HOST_MACHINE_PORT:-3306}:3306"
+    volumes:
+      - type: volume
+        source: db-compose-volume
+        target: /var/lib/mysql
+      - type: bind
+        source: ./docker/db/init
+        target: /docker-entrypoint-initdb.d
+    image: mysql:8.4.2
+
+  mail:
+    environment:
+      - TZ=Asia/Seoul
+      - MP_DATA_FILE=/data/mailpit.db
+    ports:
+      - "${MAIL_HOST_MACHINE_PORT:-8025}:8025"
+    volumes:
+      - type: volume
+        source: mail-compose-volume
+        target: /data
+    image: axllent/mailpit:v1.20.4
+
+volumes:
+  db-compose-volume:
+  mail-compose-volume:
